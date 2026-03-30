@@ -61,7 +61,7 @@ export default function PortfolioSummary({ portfolio }: PortfolioSummaryProps) {
             신규 / 매도
           </p>
           <p className="text-lg sm:text-xl font-black text-foreground">
-            <span className="text-ant-red-600 dark:text-ant-red-400">{newBuyCount}</span>
+            <span className="text-[var(--brand-primary)] dark:text-[var(--brand-primary)]">{newBuyCount}</span>
             <span className="text-gray-400 mx-1">/</span>
             <span className="text-blue-600 dark:text-blue-400">{soldOutCount}</span>
           </p>

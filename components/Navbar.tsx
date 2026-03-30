@@ -2,7 +2,7 @@
 
 import { useState, memo, useCallback } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+
 import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -44,19 +44,18 @@ const Navbar = memo(function Navbar() {
       {/* Overlay */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden transition-opacity"
+          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 md:hidden transition-opacity"
           onClick={closeMobileMenu}
         />
       )}
 
-      <nav className="bg-[var(--pixel-bg)] border-b-[3px] border-[var(--pixel-border-muted)] shadow-pixel sticky top-0 z-50 transition-colors">
+      <nav className="bg-white dark:bg-[#1e293b] border-b-2 border-[var(--theme-border-muted)] shadow-pixel sticky top-0 z-50 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
           {/* Logo + Navigation Links */}
           <div className="flex items-center gap-8">
-          <Link href="/" className="flex items-center gap-2" onClick={closeMobileMenu}>
-            <Image src="/logo.webp" alt="AntStreet" width={48} height={48} className="sm:w-14 sm:h-14" priority />
-            <span className="brand-title text-xl sm:text-2xl leading-none">
+          <Link href="/" className="flex items-center" onClick={closeMobileMenu}>
+            <span className="brand-title text-xl sm:text-2xl leading-none" data-text="AntStreet">
               AntStreet
             </span>
           </Link>
@@ -95,9 +94,9 @@ const Navbar = memo(function Navbar() {
             </Link>
             <Link
               href="/guru-tracker"
-              className={`font-heading tracking-wide px-3 py-1.5 text-sm font-bold transition-all ${
+              className={`font-heading tracking-wide px-3 py-1.5 text-sm font-bold transition-all rounded-lg ${
                 isActive('/guru-tracker')
-                  ? 'text-white bg-neon-orange border-2 border-neon-orange-700 shadow-pixel-sm'
+                  ? 'text-white bg-[var(--theme-orange)] border-2 border-[var(--theme-orange-dark)] shadow-pixel-sm'
                   : 'pixel-nav-inactive'
               }`}
             >
@@ -165,7 +164,7 @@ const Navbar = memo(function Navbar() {
             {/* Theme Toggle Button */}
             <button
               onClick={toggleTheme}
-              className="p-1.5 border-2 border-[var(--pixel-border-muted)] bg-[var(--pixel-bg-card)] hover:border-[var(--pixel-accent)] transition-all"
+              className="p-1.5 border-2 border-[var(--theme-border-muted)] bg-[var(--theme-bg-card)] hover:border-[var(--theme-accent)] rounded-lg transition-all"
               aria-label="Toggle theme"
             >
               {!mounted ? (
@@ -188,18 +187,18 @@ const Navbar = memo(function Navbar() {
                     <img
                       src={user.photoURL}
                       alt="프로필"
-                      className="w-8 h-8 rounded-full border-2 border-[var(--pixel-border-muted)] hover:border-[var(--pixel-accent)] transition-all"
+                      className="w-8 h-8 rounded-full border-2 border-[var(--theme-border-muted)] hover:border-[var(--theme-accent)] transition-all"
                       referrerPolicy="no-referrer"
                     />
                   ) : (
-                    <div className="w-8 h-8 rounded-full border-2 border-[var(--pixel-border-muted)] hover:border-[var(--pixel-accent)] bg-[var(--pixel-accent)] flex items-center justify-center text-white font-pixel text-xs font-bold transition-all">
+                    <div className="w-8 h-8 rounded-full border-2 border-[var(--theme-border-muted)] hover:border-[var(--theme-accent)] bg-[var(--theme-accent)] flex items-center justify-center text-white text-xs font-bold transition-all">
                       {(user.displayName || user.email || '?')[0]}
                     </div>
                   )}
                 </Link>
                 <button
                   onClick={handleSignOut}
-                  className="font-pixel text-xs font-bold text-gray-700 dark:text-gray-300 hover:text-[var(--pixel-accent)] transition-colors"
+                  className="text-xs font-bold text-gray-700 dark:text-gray-300 hover:text-[var(--theme-accent)] transition-colors"
                 >
                   로그아웃
                 </button>
@@ -208,13 +207,13 @@ const Navbar = memo(function Navbar() {
               <>
                 <Link
                   href="/login"
-                  className="font-pixel text-xs font-bold text-gray-700 dark:text-gray-300 hover:text-[var(--pixel-accent)] transition-colors"
+                  className="text-xs font-bold text-gray-700 dark:text-gray-300 hover:text-[var(--theme-accent)] transition-colors"
                 >
                   로그인
                 </Link>
                 <Link
                   href="/signup"
-                  className="px-3 py-1.5 text-sm font-bold bg-ant-red text-white border-2 border-ant-red-800 shadow-pixel-sm hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all"
+                  className="px-3 py-1.5 text-sm font-bold bg-[var(--brand-primary)] text-white border-2 border-[var(--theme-accent-dark)] rounded-lg shadow-pixel-sm hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all"
                 >
                   회원가입
                 </Link>
@@ -227,7 +226,7 @@ const Navbar = memo(function Navbar() {
             {/* Theme Toggle for Mobile */}
             <button
               onClick={toggleTheme}
-              className="p-1.5 border-2 border-[var(--pixel-border-muted)] bg-[var(--pixel-bg-card)] hover:border-[var(--pixel-accent)] transition-all"
+              className="p-1.5 border-2 border-[var(--theme-border-muted)] bg-[var(--theme-bg-card)] hover:border-[var(--theme-accent)] rounded-lg transition-all"
               aria-label="Toggle theme"
             >
               {!mounted ? (
@@ -245,7 +244,7 @@ const Navbar = memo(function Navbar() {
 
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
+              className="text-gray-700 dark:text-gray-300 hover:text-[var(--theme-accent)] transition-colors"
             >
               {mobileMenuOpen ? (
                 <svg className="h-5 w-5" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
@@ -265,22 +264,21 @@ const Navbar = memo(function Navbar() {
 
       {/* Mobile Sidebar Menu */}
       <div
-        className={`fixed top-0 right-0 h-full w-64 sm:w-72 bg-[var(--pixel-bg)] border-l-[3px] border-[var(--pixel-border)] shadow-pixel-lg z-50 md:hidden transform transition-transform duration-300 ease-in-out ${
+        className={`fixed top-0 right-0 h-full w-64 sm:w-72 bg-white dark:bg-[#1e293b] border-l-2 border-[var(--theme-border)] rounded-l-2xl shadow-pixel-lg z-50 md:hidden transform transition-transform duration-300 ease-in-out ${
           mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
         <div className="flex flex-col h-full">
           {/* Sidebar Header */}
-          <div className="flex items-center justify-between p-4 border-b-[3px] border-[var(--pixel-border-muted)]">
-            <Link href="/" onClick={closeMobileMenu} className="flex items-center gap-2">
-              <Image src="/logo.webp" alt="AntStreet" width={40} height={40} />
-              <span className="brand-title text-lg leading-none">
+          <div className="flex items-center justify-between p-4 border-b-2 border-[var(--theme-border-muted)]">
+            <Link href="/" onClick={closeMobileMenu} className="flex items-center">
+              <span className="brand-title text-lg leading-none" data-text="AntStreet">
                 AntStreet
               </span>
             </Link>
             <button
               onClick={closeMobileMenu}
-              className="p-2 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors"
+              className="p-2 hover:bg-blue-50 dark:hover:bg-blue-900/10 rounded-lg transition-colors"
             >
               <svg className="w-6 h-6 text-gray-700 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -327,9 +325,9 @@ const Navbar = memo(function Navbar() {
               <Link
                 href="/guru-tracker"
                 onClick={closeMobileMenu}
-                className={`font-heading tracking-wide px-4 py-3 text-sm font-bold transition-all ${
+                className={`font-heading tracking-wide px-4 py-3 text-sm font-bold transition-all rounded-lg ${
                   isActive('/guru-tracker')
-                    ? 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-l-[3px] border-orange-500'
+                    ? 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-l-2 border-orange-500'
                     : 'pixel-nav-mobile-inactive'
                 }`}
               >
@@ -399,7 +397,7 @@ const Navbar = memo(function Navbar() {
           </div>
 
           {/* Sidebar Footer */}
-          <div className="border-t-[3px] border-[var(--pixel-border-muted)] p-3">
+          <div className="border-t-2 border-[var(--theme-border-muted)] p-3">
             {user ? (
               <div className="flex flex-col space-y-2">
                 <Link href="/mypage" onClick={closeMobileMenu} className="flex items-center gap-3 px-4 py-2.5">
@@ -407,21 +405,21 @@ const Navbar = memo(function Navbar() {
                     <img
                       src={user.photoURL}
                       alt="프로필"
-                      className="w-9 h-9 rounded-full border-2 border-[var(--pixel-border-muted)]"
+                      className="w-9 h-9 rounded-full border-2 border-[var(--theme-border-muted)]"
                       referrerPolicy="no-referrer"
                     />
                   ) : (
-                    <div className="w-9 h-9 rounded-full border-2 border-[var(--pixel-border-muted)] bg-[var(--pixel-accent)] flex items-center justify-center text-white font-pixel text-sm font-bold">
+                    <div className="w-9 h-9 rounded-full border-2 border-[var(--theme-border-muted)] bg-[var(--theme-accent)] flex items-center justify-center text-white text-sm font-bold">
                       {(user.displayName || user.email || '?')[0]}
                     </div>
                   )}
-                  <span className="font-pixel text-sm font-bold text-gray-700 dark:text-gray-300">
+                  <span className="text-sm font-bold text-gray-700 dark:text-gray-300">
                     {user.displayName || user.email}
                   </span>
                 </Link>
                 <button
                   onClick={handleSignOut}
-                  className="px-4 py-2.5 font-pixel text-xs font-bold text-gray-700 dark:text-gray-300 hover:text-[var(--pixel-accent)] transition-colors text-center w-full"
+                  className="px-4 py-2.5 text-xs font-bold text-gray-700 dark:text-gray-300 hover:text-[var(--theme-accent)] transition-colors text-center w-full"
                 >
                   로그아웃
                 </button>
@@ -431,14 +429,14 @@ const Navbar = memo(function Navbar() {
                 <Link
                   href="/login"
                   onClick={closeMobileMenu}
-                  className="px-4 py-2.5 font-pixel text-xs font-bold text-gray-700 dark:text-gray-300 hover:text-[var(--pixel-accent)] transition-colors text-center block"
+                  className="px-4 py-2.5 text-xs font-bold text-gray-700 dark:text-gray-300 hover:text-[var(--theme-accent)] transition-colors text-center block"
                 >
                   로그인
                 </Link>
                 <Link
                   href="/signup"
                   onClick={closeMobileMenu}
-                  className="px-4 py-2.5 text-base font-bold bg-ant-red text-white border-2 border-ant-red-800 shadow-pixel-sm hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all text-center"
+                  className="px-4 py-2.5 text-base font-bold bg-[var(--brand-primary)] text-white border-2 border-[var(--theme-accent-dark)] rounded-lg shadow-pixel-sm hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all text-center"
                 >
                   회원가입
                 </Link>

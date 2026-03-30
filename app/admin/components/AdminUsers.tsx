@@ -53,7 +53,7 @@ export default function AdminUsers({ users, loading, onToggleSuspend, onRefresh 
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="animate-spin h-12 w-12 border-[3px] border-[var(--pixel-border-muted)] border-t-[var(--pixel-accent)]" />
+        <div className="animate-spin h-12 w-12 border-2 border-[var(--theme-border-muted)] border-t-[var(--theme-accent)] rounded-full" />
       </div>
     );
   }
@@ -91,10 +91,10 @@ export default function AdminUsers({ users, loading, onToggleSuspend, onRefresh 
           <button
             key={tab.key}
             onClick={() => setFilterTab(tab.key)}
-            className={`px-4 py-2 text-xs font-bold border-2 transition-all ${
+            className={`px-4 py-2 text-xs font-bold border-2 rounded-lg transition-all ${
               filterTab === tab.key
-                ? 'bg-[var(--pixel-accent)] text-white border-[var(--pixel-accent-dark)] shadow-[2px_2px_0px_var(--pixel-accent-dark)]'
-                : 'bg-[var(--pixel-bg-card)] text-[var(--foreground)] border-[var(--pixel-border-muted)] shadow-[2px_2px_0px_rgba(0,0,0,0.3)] hover:border-[var(--pixel-accent)] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_rgba(0,0,0,0.3)]'
+                ? 'bg-[var(--theme-accent)] text-white border-[var(--theme-accent-dark)]'
+                : 'bg-[var(--theme-bg-card)] text-[var(--foreground)] border-[var(--theme-border-muted)] hover:border-[var(--theme-accent)]'
             }`}
           >
             {tab.label}
@@ -112,7 +112,7 @@ export default function AdminUsers({ users, loading, onToggleSuspend, onRefresh 
       <Card className="overflow-hidden" padding="none">
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-[var(--pixel-bg)]">
+            <thead className="bg-[var(--theme-bg)]">
               <tr>
                 <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">
                   이메일
@@ -134,11 +134,11 @@ export default function AdminUsers({ users, loading, onToggleSuspend, onRefresh 
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y-[2px] divide-[var(--pixel-border-muted)]">
+            <tbody className="divide-y divide-[var(--theme-border-muted)]">
               {filteredUsers.map((user) => (
                 <tr
                   key={user.id}
-                  className="hover:bg-red-50 dark:hover:bg-red-900/10"
+                  className="hover:bg-blue-50 dark:hover:bg-blue-900/10"
                 >
                   <td className="px-4 py-3 text-xs max-w-[200px] truncate">
                     {user.email}
@@ -154,11 +154,11 @@ export default function AdminUsers({ users, loading, onToggleSuspend, onRefresh 
                   </td>
                   <td className="px-4 py-3">
                     {user.isSuspended ? (
-                      <span className="inline-flex items-center px-2 py-1 text-xs font-bold text-red-600 dark:text-red-400 bg-red-500/10 border-2 border-red-500">
+                      <span className="inline-flex items-center px-2 py-1 text-xs font-bold text-red-600 dark:text-red-400 bg-red-500/10 border-2 border-red-500 rounded-md">
                         정지됨
                       </span>
                     ) : (
-                      <span className="inline-flex items-center px-2 py-1 text-xs font-bold text-green-600 dark:text-green-400 bg-green-500/10 border-2 border-green-500">
+                      <span className="inline-flex items-center px-2 py-1 text-xs font-bold text-green-600 dark:text-green-400 bg-green-500/10 border-2 border-green-500 rounded-md">
                         활성
                       </span>
                     )}
@@ -168,10 +168,10 @@ export default function AdminUsers({ users, loading, onToggleSuspend, onRefresh 
                       onClick={() =>
                         onToggleSuspend(user.id, user.nickname, user.isSuspended)
                       }
-                      className={`px-3 py-1 text-xs font-bold border-2 transition-all ${
+                      className={`px-3 py-1 text-xs font-bold border-2 rounded-md transition-all ${
                         user.isSuspended
-                          ? 'bg-green-600 text-white border-green-800 shadow-[2px_2px_0px_rgba(0,0,0,0.5)] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_rgba(0,0,0,0.5)]'
-                          : 'bg-orange-600 text-white border-orange-800 shadow-[2px_2px_0px_rgba(0,0,0,0.5)] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_rgba(0,0,0,0.5)]'
+                          ? 'bg-green-600 text-white border-green-800 hover:bg-green-700'
+                          : 'bg-orange-600 text-white border-orange-800 hover:bg-orange-700'
                       }`}
                     >
                       {user.isSuspended ? '정지 해제' : '정지'}

@@ -20,12 +20,12 @@ const Textarea = memo(function Textarea({
       )}
       <textarea
         className={`pixel-input resize-vertical ${
-          error ? '!border-[var(--pixel-accent)]' : ''
+          error ? '!border-red-400' : ''
         } ${className}`}
         {...props}
       />
       {error && (
-        <p className="mt-1 font-pixel text-xs text-red-600 dark:text-red-400">{error}</p>
+        <p className="mt-1 text-xs text-red-600 dark:text-red-400">{error}</p>
       )}
     </div>
   );

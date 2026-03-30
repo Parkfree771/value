@@ -89,7 +89,7 @@ export default function UserPage() {
     return (
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="text-center py-12">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-ant-red-600 border-t-transparent mx-auto"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-[var(--brand-primary)] border-t-transparent mx-auto"></div>
           <p className="mt-4 text-gray-600 dark:text-gray-400">로딩 중...</p>
         </div>
       </div>
@@ -108,7 +108,7 @@ export default function UserPage() {
           </p>
           <button
             onClick={() => router.back()}
-            className="btn-primary font-pixel"
+            className="btn-primary"
           >
             돌아가기
           </button>
@@ -122,7 +122,7 @@ export default function UserPage() {
       {/* Back Button */}
       <button
         onClick={() => router.back()}
-        className="inline-flex items-center gap-2 text-ant-red-600 dark:text-ant-red-400 hover:text-ant-red-700 dark:hover:text-ant-red-300 mb-6 transition-colors"
+        className="inline-flex items-center gap-2 text-[var(--brand-primary)] dark:text-[var(--brand-primary)] hover:text-[var(--brand-primary)] dark:hover:text-[var(--brand-primary)] mb-6 transition-colors"
       >
         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -135,11 +135,11 @@ export default function UserPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           {/* 프로필 정보 */}
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[var(--pixel-accent)] border-[3px] border-pixel-accent-dark flex items-center justify-center text-white font-pixel text-xl sm:text-2xl font-bold shadow-pixel">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[var(--theme-accent)] border-2 border-[var(--brand-primary)] flex items-center justify-center text-white text-xl sm:text-2xl font-bold shadow-md">
               {username[0]?.toUpperCase()}
             </div>
             <div>
-              <h1 className="font-pixel text-lg sm:text-xl font-bold">
+              <h1 className="text-lg sm:text-xl font-bold">
                 {username}
               </h1>
               <div className="flex items-center gap-3 mt-1 text-sm text-gray-500 dark:text-gray-400">

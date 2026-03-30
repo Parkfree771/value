@@ -208,7 +208,7 @@ const StockSearchInput = memo(function StockSearchInput({ onStockSelect, selecte
         <div className={`flex items-center justify-between p-4 border-2 ${
           selectedStock.exchange === 'CRYPTO'
             ? 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800'
-            : 'bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-700'
+            : 'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-700'
         }`}>
           <div className="flex items-center gap-3 flex-1">
             {selectedStock.exchange === 'CRYPTO' && (
@@ -243,8 +243,8 @@ const StockSearchInput = memo(function StockSearchInput({ onStockSelect, selecte
           </div>
           <button
             onClick={() => onStockSelect(null as any)}
-            className="ml-4 text-red-600 hover:text-red-700 dark:text-red-400
-                     dark:hover:text-red-300 font-medium"
+            className="ml-4 text-[var(--theme-accent)] hover:text-[var(--theme-accent-dark)] dark:text-[var(--theme-accent-light)]
+                     dark:hover:text-[var(--theme-accent)] font-medium"
           >
             변경
           </button>
@@ -262,23 +262,23 @@ const StockSearchInput = memo(function StockSearchInput({ onStockSelect, selecte
             />
             {isLoading && (
               <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-red-500"></div>
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[var(--theme-accent)]"></div>
               </div>
             )}
           </div>
 
           {/* 검색 결과 드롭다운 */}
           {showResults && results.length > 0 && (
-            <div className="absolute z-50 w-full mt-2 bg-[var(--pixel-bg-card)]
-                          border-[3px] border-[var(--pixel-border-muted)] shadow-pixel
+            <div className="absolute z-50 w-full mt-2 bg-[var(--theme-bg-card)]
+                          border-2 border-[var(--theme-border-muted)] shadow-pixel
                           max-h-96 overflow-y-auto">
               {results.map((stock, index) => (
                 <button
                   key={`${stock.symbol}-${stock.exchange}-${index}`}
                   onClick={() => handleStockSelect(stock)}
-                  className={`w-full px-4 py-3 text-left hover:bg-red-50 dark:hover:bg-red-900/10
-                            transition-colors border-b-[2px] border-[var(--pixel-border-muted)] last:border-b-0
-                            ${index === selectedIndex ? 'bg-red-50 dark:bg-red-900/10' : ''}`}
+                  className={`w-full px-4 py-3 text-left hover:bg-blue-50 dark:hover:bg-blue-900/10
+                            transition-colors border-b-[2px] border-[var(--theme-border-muted)] last:border-b-0
+                            ${index === selectedIndex ? 'bg-blue-50 dark:bg-blue-900/10' : ''}`}
                 >
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-3 flex-1">
@@ -317,8 +317,8 @@ const StockSearchInput = memo(function StockSearchInput({ onStockSelect, selecte
 
           {/* 검색 결과 없음 */}
           {showResults && !isLoading && query.length > 0 && results.length === 0 && (
-            <div className="absolute z-50 w-full mt-2 bg-[var(--pixel-bg-card)]
-                          border-[3px] border-[var(--pixel-border-muted)] shadow-pixel p-4">
+            <div className="absolute z-50 w-full mt-2 bg-[var(--theme-bg-card)]
+                          border-2 border-[var(--theme-border-muted)] shadow-pixel p-4">
               <p className="text-gray-500 dark:text-gray-400 text-center">
                 검색 결과가 없습니다
               </p>

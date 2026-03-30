@@ -42,7 +42,7 @@ const sortLabels: Record<SortType, string> = {
 const sortKeys = Object.keys(sortLabels) as SortType[];
 
 const SORT_BASE = 'flex-shrink-0 font-heading tracking-wide text-[10px] sm:text-xs px-1 py-0.5 sm:px-2 sm:py-1 transition-all';
-const SORT_ACTIVE = `${SORT_BASE} font-bold text-ant-red-600 dark:text-ant-red-400 border-b-2 border-ant-red-600 dark:border-ant-red-400`;
+const SORT_ACTIVE = `${SORT_BASE} font-bold text-[var(--brand-primary)] dark:text-[var(--brand-primary)] border-b-2 border-[var(--brand-primary)] dark:border-[var(--brand-primary)]`;
 const SORT_INACTIVE = `${SORT_BASE} font-medium text-gray-400 dark:text-gray-500 hover:text-[var(--foreground)]`;
 
 export default function PortfolioTable({ holdings, filingDate, prices = {} }: PortfolioTableProps) {
@@ -88,10 +88,10 @@ export default function PortfolioTable({ holdings, filingDate, prices = {} }: Po
             <button
               key={f.key}
               onClick={() => setFilter(f.key)}
-              className={`px-3 py-1.5 text-xs font-bold border-2 transition-colors ${
+              className={`px-3 py-1.5 text-xs font-bold rounded-lg border-2 transition-colors ${
                 filter === f.key
-                  ? 'bg-ant-red-600 text-white border-ant-red-800 dark:bg-ant-red-600 dark:border-ant-red-400'
-                  : 'bg-pixel-card text-foreground border-pixel-border hover:bg-pixel-bg'
+                  ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary-dark)] dark:bg-[var(--brand-primary)] dark:border-[var(--brand-primary)]'
+                  : 'bg-[var(--theme-bg-card)] text-foreground border-[var(--theme-border)] hover:bg-[var(--theme-bg)]'
               }`}
               style={{ boxShadow: filter === f.key ? 'var(--shadow-sm)' : 'none' }}
             >
@@ -118,7 +118,7 @@ export default function PortfolioTable({ holdings, filingDate, prices = {} }: Po
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-pixel-bg border-b-3 border-pixel-border">
+              <tr className="bg-[var(--theme-bg)] border-b-2 border-[var(--theme-border)]">
                 <th className={`${thClass} text-left w-8`}>#</th>
                 <th className={`${thClass} text-left`}>티커</th>
                 <th className={`${thClass} text-left hidden sm:table-cell`}>종목명</th>
@@ -132,11 +132,11 @@ export default function PortfolioTable({ holdings, filingDate, prices = {} }: Po
                 <th className={`${thClass} text-right hidden sm:table-cell`}>수익률</th>
               </tr>
             </thead>
-            <tbody className="divide-y-[2px] divide-pixel-border-muted">
+            <tbody className="divide-y-[2px] divide-gray-200 dark:divide-gray-700">
               {filtered.map((h, i) => (
                 <tr
                   key={h.cusip}
-                  className={`hover:bg-ant-red-50/50 dark:hover:bg-ant-red-950/20 transition-colors ${
+                  className={`hover:bg-blue-50/50 dark:hover:bg-blue-950/20 transition-colors ${
                     h.status === 'SOLD OUT' ? 'opacity-50' : ''
                   }`}
                 >

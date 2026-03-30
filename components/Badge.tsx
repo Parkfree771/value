@@ -8,13 +8,13 @@ interface BadgeProps {
 }
 
 const variantStyles = {
-  buy: 'bg-red-500/15 text-red-400 border-2 border-red-500',
-  sell: 'bg-blue-500/15 text-blue-400 border-2 border-blue-500',
-  hold: 'bg-gray-500/15 text-gray-400 border-2 border-gray-500',
-  default: 'bg-gray-500/15 text-gray-400 border-2 border-gray-600',
-  success: 'bg-green-500/15 text-green-400 border-2 border-green-500',
-  warning: 'bg-yellow-500/15 text-yellow-400 border-2 border-yellow-500',
-  danger: 'bg-red-500/15 text-red-400 border-2 border-red-500',
+  buy: 'bg-red-500/10 text-red-500 border-2 border-red-400 rounded-md',
+  sell: 'bg-blue-500/10 text-blue-500 border-2 border-blue-400 rounded-md',
+  hold: 'bg-gray-500/10 text-gray-500 border-2 border-gray-400 rounded-md',
+  default: 'bg-gray-500/10 text-gray-500 border-2 border-gray-400 rounded-md',
+  success: 'bg-green-500/10 text-green-500 border-2 border-green-400 rounded-md',
+  warning: 'bg-yellow-500/10 text-yellow-500 border-2 border-yellow-400 rounded-md',
+  danger: 'bg-red-500/10 text-red-500 border-2 border-red-400 rounded-md',
 } as const;
 
 const sizeStyles = {

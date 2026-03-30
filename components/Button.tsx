@@ -11,8 +11,8 @@ const baseStyles = "font-bold disabled:opacity-50 disabled:cursor-not-allowed fl
 const variantStyles = {
   primary: 'btn-primary',
   secondary: 'btn-secondary',
-  outline: 'bg-transparent border-3 border-ant-red-500 text-ant-red-500 hover:bg-ant-red-500/10 shadow-pixel',
-  danger: 'bg-red-700 text-white border-3 border-red-900 shadow-pixel hover:bg-red-600',
+  outline: 'bg-transparent border-2 border-[var(--theme-accent)] text-[var(--theme-accent)] rounded-lg hover:bg-[var(--theme-accent)]/10 shadow-pixel',
+  danger: 'bg-red-700 text-white border-2 border-red-900 rounded-lg shadow-pixel hover:bg-red-600',
 } as const;
 
 const sizeStyles = {

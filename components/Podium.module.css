@@ -1,6 +1,6 @@
 /* ============================================
-   Podium Component - Pixel Card Style
-   1위: accent (빨강), 2위: 골드, 3위: 실버
+   Podium Component - Rounded Card Style
+   1위: accent (블루), 2위: 골드, 3위: 실버
    높이: 1위 > 2위 > 3위
    ============================================ */
 
@@ -33,8 +33,9 @@
   flex: 1;
   max-width: 12rem;
   text-align: center;
-  background: var(--pixel-bg-card);
-  border: 3px solid var(--pixel-border-muted);
+  background: var(--theme-bg-card);
+  border: 2px solid var(--theme-border-muted);
+  border-radius: 12px;
   transition: all 0.2s ease;
   cursor: pointer;
 }
@@ -45,13 +46,13 @@
 
 /* 1위 카드 - accent + 가장 높음 */
 .cardFirst {
-  border-color: var(--pixel-accent);
+  border-color: var(--theme-accent);
   padding: 1.5rem 0.5rem 1.25rem;
-  box-shadow: 0 4px 12px rgba(153, 27, 27, 0.1);
+  box-shadow: 4px 4px 0px rgba(59, 80, 181, 0.2);
 }
 
 .cardFirst:hover {
-  border-color: var(--pixel-accent-dark);
+  border-color: var(--theme-accent-dark);
 }
 
 @media (min-width: 640px) {
@@ -64,6 +65,7 @@
 .cardSecond {
   border-color: #d97706;
   padding: 1rem 0.5rem 0.75rem;
+  box-shadow: 3px 3px 0px rgba(217, 119, 6, 0.15);
 }
 
 .cardSecond:hover {
@@ -88,6 +90,7 @@
 .cardThird {
   border-color: #9ca3af;
   padding: 0.75rem 0.5rem 0.5rem;
+  box-shadow: 3px 3px 0px rgba(156, 163, 175, 0.15);
 }
 
 .cardThird:hover {
@@ -117,7 +120,7 @@
 
 .rankFirst {
   font-size: 2rem;
-  color: var(--pixel-accent);
+  color: var(--theme-accent);
   margin-bottom: 0.75rem;
 }
 
