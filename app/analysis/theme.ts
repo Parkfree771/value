@@ -37,6 +37,36 @@ export const COLOR = {
   gridSoft: 'rgba(148, 163, 184, 0.06)',
 } as const;
 
+/* 탭별 보색 팔레트 — 브랜드 블루 × 오렌지를 베이스로
+   각 탭이 독립된 컬러 스토리를 갖되 전체 사이트 톤과 일관성 유지 */
+export const TAB_PALETTE = {
+  // 실적: 인디고 × 오렌지 × 바이올렛 (브랜드 트라이어드)
+  performance: {
+    revenue: '#3b50b5',     // 매출 — 브랜드 인디고 (주력)
+    operating: '#F97316',   // 영업이익 — 오렌지 (보색)
+    net: '#7c3aed',         // 순이익 — 바이올렛 (인디고 분할보색)
+  },
+  // 수익성: 인디고 × 오렌지 (브랜드 페어 통일)
+  profitability: {
+    a: '#3b50b5',           // 영업이익률 / ROE
+    b: '#F97316',           // 순이익률 / ROA
+  },
+  // 안정성: 인디고(안정) × 오렌지·적색(부채/리스크)
+  stability: {
+    equity: '#3b50b5',         // 자본 — 안정의 인디고
+    liability: '#ea580c',      // 부채 — 오렌지-레드
+    liabilityShort: '#dc2626', // 유동부채 — 적색 (즉시성)
+    liabilityLong: '#F97316',  // 비유동부채 — 오렌지 (장기)
+  },
+  // 현금흐름: 인디고 × 오렌지 × 바이올렛 (실적과 동일 트라이어드)
+  cashflow: {
+    operating: '#3b50b5',   // 영업활동 — 인디고
+    investing: '#F97316',   // 투자활동 — 오렌지
+    financing: '#7c3aed',   // 재무활동 — 바이올렛
+    capex: '#F97316',       // CAPEX — 오렌지
+  },
+} as const;
+
 /** 양/음수에 따라 색 자동 선택 */
 export function valueColor(v: number | null | undefined, opts?: { neutral?: string }): string {
   if (v === null || v === undefined) return opts?.neutral || COLOR.axis;
