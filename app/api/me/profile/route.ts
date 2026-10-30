@@ -14,7 +14,7 @@ import { BADGES_BY_ID } from '@/lib/badges';
 const PROFILE_COLUMNS = `
   id, email, nickname, display_name, photo_url, is_admin, is_suspended, onboarding_completed,
   terms_agreed, privacy_agreed, investment_disclaimer_agreed, terms_version, privacy_version,
-  agreed_at, equipped_badge_id, created_at, updated_at
+  agreed_at, equipped_badge_id, level_points, created_at, updated_at
 `;
 
 function toProfile(row: Record<string, any>) {
@@ -34,6 +34,7 @@ function toProfile(row: Record<string, any>) {
     privacyVersion: row.privacy_version,
     agreedAt: row.agreed_at,
     equippedBadgeId: row.equipped_badge_id,
+    levelPoints: Number(row.level_points ?? 0),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -46,14 +47,21 @@ export async function GET() {
       return NextResponse.json({ error: '로그인이 필요합니다.' }, { status: 401 });
     }
 
-    const [rows, badges] = await Promise.all([
+    const [rows, badges, levelRows] = await Promise.all([
       sql.query(`select ${PROFILE_COLUMNS} from users where id = $1`, [authUser.id]),
       sql`select badge_id from user_badges where user_id = ${authUser.id}`,
+      sql`select record_points, hold_points, profit_points from user_level_breakdown where user_id = ${authUser.id}`.catch(
+        () => [] as Record<string, any>[],
+      ),
     ]);
+    const levelRow = levelRows[0];
 
     return NextResponse.json({
       profile: rows[0] ? toProfile(rows[0]) : null,
       unlockedBadgeIds: badges.map((b) => b.badge_id as string),
+      levelBreakdown: levelRow
+        ? { record: levelRow.record_points ?? 0, hold: levelRow.hold_points ?? 0, profit: levelRow.profit_points ?? 0 }
+        : null,
     });
   } catch (error) {
     console.error('[me/profile GET] error:', error);

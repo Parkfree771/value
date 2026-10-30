@@ -1,22 +1,11 @@
 'use client';
 
-import { useState, useEffect, useMemo, useRef, memo } from 'react';
+import { useState, useMemo, useRef, useEffect, memo } from 'react';
 import Link from 'next/link';
-import UserBadgeInline from './UserBadgeInline';
-import podiumStyles from './Podium.module.css';
-
-interface TopReturn {
-  id: string;
-  rank: number;
-  rankChange: number;
-  title: string;
-  stockName: string;
-  ticker: string;
-  returnRate: number;
-  author: string;
-  equippedBadgeId?: string | null;
-  createdAt: string;
-}
+import Image from 'next/image';
+import type { ReportSummary } from '@/types/report';
+import UserLevelInline from './UserLevelInline';
+import { shortStockName, heldDaysLabel, usableThumbnail } from '@/utils/reportDisplay';
 
 type Period = 'all' | '1d' | '1w' | '1m';
 
@@ -28,21 +17,22 @@ const PERIOD_LABELS: Record<Period, string> = {
 };
 const PERIOD_KEYS: Period[] = ['all', '1d', '1w', '1m'];
 
+const PERIOD_HINT: Record<Period, string> = {
+  all: '작성일부터 지금까지 수익률',
+  '1d': '직전 거래일 대비 수익률 · 종목당 1개',
+  '1w': '최근 7일 수익률 · 종목당 1개',
+  '1m': '최근 30일 수익률 · 종목당 1개',
+};
+
+// 1~3위 카드 강조색
+const PODIUM: Record<number, { label: string; border: string; shadow: string }> = {
+  1: { label: 'text-[var(--theme-accent)]', border: 'border-[var(--theme-accent)]', shadow: '4px 4px 0 var(--theme-accent)' },
+  2: { label: 'text-[#d97706] dark:text-[#fbbf24]', border: 'border-[#d97706] dark:border-[#b45309]', shadow: '4px 4px 0 #d97706' },
+  3: { label: 'text-[#64748b] dark:text-[#94a3b8]', border: 'border-[#94a3b8] dark:border-[#64748b]', shadow: '4px 4px 0 #94a3b8' },
+};
+
 interface TopReturnSliderProps {
-  reports?: Array<{
-    id: string;
-    title: string;
-    stockName: string;
-    ticker: string;
-    returnRate: number;
-    prevReturnRate?: number;
-    returnRate1D?: number | null;
-    returnRate1W?: number | null;
-    returnRate1M?: number | null;
-    author: string;
-    equippedBadgeId?: string | null;
-    createdAt: string;
-  }>;
+  reports?: ReportSummary[];
 }
 
 // 직전 가격 업데이트 대비 랭킹 변동 (양수: 상승, 음수: 하락, 0: 변동 없음)
@@ -82,17 +72,19 @@ function RankChangeIndicator({ change, className = '' }: { change: number; class
   );
 }
 
+const returnColorClass = (rate: number) =>
+  rate > 0 ? 'return-positive' : rate < 0 ? 'return-negative' : 'return-neutral';
+
+const formatRate = (rate: number) => `${rate >= 0 ? '+' : ''}${rate.toFixed(2)}%`;
+
 const TopReturnSlider = memo(function TopReturnSlider({ reports = [] }: TopReturnSliderProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
   const [period, setPeriod] = useState<Period>('all');
-  const mobileScrollRef = useRef<HTMLDivElement | null>(null);
-  const desktopScrollRef = useRef<HTMLDivElement | null>(null);
 
   // 선택 기간 기준 수익률 상위 10개 (직전 업데이트 대비 ▲▼는 전체 탭에서만)
   const topReturns = useMemo(() => {
     if (reports.length === 0) return [];
 
-    const pickRate = (r: NonNullable<TopReturnSliderProps['reports']>[number]): number | null => {
+    const pickRate = (r: ReportSummary): number | null => {
       if (period === 'all') return r.returnRate;
       if (period === '1d') return r.returnRate1D ?? null;
       if (period === '1w') return r.returnRate1W ?? null;
@@ -100,10 +92,27 @@ const TopReturnSlider = memo(function TopReturnSlider({ reports = [] }: TopRetur
     };
 
     const enriched = reports
-      .map((r) => ({ ...r, displayRate: pickRate(r) }))
+      .map((r) => ({ ...r, displayRate: pickRate(r), sameStockCount: 1 }))
       .filter((r): r is typeof r & { displayRate: number } => r.displayRate !== null && Number.isFinite(r.displayRate));
 
-    const top10 = enriched
+    // 기간 탭의 수익률은 "그 기간 종목 등락"이라 같은 종목 리포트는 숫자가 같다 → 종목·방향당 1개만 (가장 높은 글)
+    // 누적(전체) 탭은 작성가가 글마다 달라 그대로 둔다. 서버 app/page.tsx periodTopIds 와 같은 규칙.
+    let candidates = enriched;
+    if (period !== 'all') {
+      const best = new Map<string, (typeof enriched)[number]>();
+      const counts = new Map<string, number>();
+      for (const r of enriched) {
+        const key = `${r.ticker.toUpperCase()}:${r.positionType ?? 'long'}`;
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+        const cur = best.get(key);
+        if (!cur || r.displayRate > cur.displayRate || (r.displayRate === cur.displayRate && r.createdAt > cur.createdAt)) {
+          best.set(key, r);
+        }
+      }
+      candidates = [...best.entries()].map(([key, r]) => ({ ...r, sameStockCount: counts.get(key) ?? 1 }));
+    }
+
+    const top10 = candidates
       .sort((a, b) => b.displayRate - a.displayRate)
       .slice(0, 10);
 
@@ -132,82 +141,17 @@ const TopReturnSlider = memo(function TopReturnSlider({ reports = [] }: TopRetur
     });
   }, [reports, period]);
 
-  // 기간 토글 시: 현재 인덱스 + 스크롤 위치 모두 처음으로 초기화
+  const scrollRef = useRef<HTMLOListElement>(null);
+  // 기간을 바꾸면 1위부터 다시 보이게
   useEffect(() => {
-    setCurrentIndex(0);
-    if (mobileScrollRef.current) mobileScrollRef.current.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    if (desktopScrollRef.current) desktopScrollRef.current.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    scrollRef.current?.scrollTo({ left: 0, behavior: 'auto' });
   }, [period]);
-
-  useEffect(() => {
-    if (topReturns.length === 0) return;
-
-    const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % topReturns.length);
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, [topReturns.length]);
-
-  // 토글 버튼은 데이터가 없을 때도 보여서 다른 기간으로 전환 가능하게
-  const hasAnyData = reports.length > 0;
-
-  const getRankNumber = (rank: number) => {
-    if (rank <= 3) {
-      const rankClass = `${podiumStyles.rankNumber} ${
-        rank === 1 ? podiumStyles.rankFirst : rank === 2 ? podiumStyles.rankSecond : podiumStyles.rankThird
-      }`;
-      return <div className={rankClass}>{rank}</div>;
-    }
-    return (
-      <span className="w-7 text-center text-sm font-bold text-gray-500 dark:text-gray-400">
-        {rank}
-      </span>
-    );
+  const scrollByCards = (dir: 1 | -1) => {
+    const el = scrollRef.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
   };
 
-  const getCardInfo = (rank: number, isActive: boolean) => {
-    if (rank === 1) {
-      return {
-        className: 'border-[var(--theme-accent)] bg-[var(--theme-bg-card)]',
-        shadow: isActive ? '4px 4px 0px var(--theme-accent)' : 'var(--shadow-md)',
-      };
-    } else if (rank === 2) {
-      return {
-        className: 'border-[#d97706] dark:border-[#b45309] bg-[var(--theme-bg-card)]',
-        shadow: isActive ? '4px 4px 0px #d97706' : 'var(--shadow-md)',
-      };
-    } else if (rank === 3) {
-      return {
-        className: 'border-[#9ca3af] dark:border-[#6b7280] bg-[var(--theme-bg-card)]',
-        shadow: isActive ? '4px 4px 0px #9ca3af' : 'var(--shadow-md)',
-      };
-    } else if (isActive) {
-      return {
-        className: 'bg-ant-red-50 dark:bg-ant-red-900/20 border-ant-red-500 dark:border-ant-red-500',
-        shadow: '',
-      };
-    }
-    return {
-      className: 'card-base hover:bg-gray-50 dark:hover:bg-gray-700',
-      shadow: '',
-    };
-  };
-
-  const getReturnColorClass = (returnRate: number) => {
-    if (returnRate > 0) return 'return-positive';
-    if (returnRate < 0) return 'return-negative';
-    return 'return-neutral';
-  };
-
-  if (!hasAnyData) return null;
-
-  const periodHint: Record<Period, string> = {
-    all: '가장 높은 수익률을 기록한 리포트',
-    '1d': '최근 1거래일 동안 가장 많이 오른 종목',
-    '1w': '최근 7일 동안 가장 많이 오른 종목',
-    '1m': '최근 30일 동안 가장 많이 오른 종목',
-  };
+  if (reports.length === 0) return null;
 
   const periodButtonClass = (active: boolean) =>
     `flex-shrink-0 font-heading tracking-tight sm:tracking-wide text-xs sm:text-sm px-1.5 py-0.5 sm:px-3 sm:py-1.5 transition-all ${
@@ -217,11 +161,16 @@ const TopReturnSlider = memo(function TopReturnSlider({ reports = [] }: TopRetur
     }`;
 
   return (
-    <div className="mb-4 sm:mb-8">
-      {/* Header — 모바일 */}
-      <div className="sm:hidden mb-1.5 flex items-baseline justify-between gap-2">
-        <h2 className="text-lg text-heading">수익률 TOP 10</h2>
-        <div className="flex gap-1 flex-nowrap items-baseline flex-shrink-0">
+    <section id="top-returns" className="mb-5 sm:mb-8 scroll-mt-20">
+      <div className="mb-3 sm:mb-4 flex items-end justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="text-lg sm:text-xl text-heading leading-tight">
+            수익률 TOP 10
+            <Link href="/ranking" className="ml-2 text-xs sm:text-sm font-bold text-[var(--theme-accent)] hover:underline">전체 랭킹 →</Link>
+          </h2>
+          <p className="text-xs sm:text-sm text-muted truncate">{PERIOD_HINT[period]}</p>
+        </div>
+        <div className="flex gap-0.5 sm:gap-1 flex-nowrap items-center flex-shrink-0">
           {PERIOD_KEYS.map((p) => (
             <button
               key={p}
@@ -235,119 +184,113 @@ const TopReturnSlider = memo(function TopReturnSlider({ reports = [] }: TopRetur
         </div>
       </div>
 
-      {/* Header — 데스크탑 */}
-      <div className="hidden sm:block mb-5">
-        <h2 className="text-xl text-heading leading-tight">수익률 TOP 10</h2>
-        <div className="flex items-baseline justify-between gap-4">
-          <p className="text-sm text-muted">{periodHint[period]}</p>
-          <div className="flex gap-1 flex-nowrap items-center flex-shrink-0">
-            {PERIOD_KEYS.map((p) => (
-              <button
-                key={p}
-                onClick={() => setPeriod(p)}
-                className={periodButtonClass(period === p)}
-                aria-pressed={period === p}
-              >
-                {PERIOD_LABELS[p]}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {topReturns.length === 0 && (
-        <div className="card-base py-8 text-center">
+      {topReturns.length === 0 ? (
+        <div className="card-base py-6 text-center">
           <p className="text-sm text-muted">해당 기간 수익률 데이터가 충분하지 않습니다.</p>
         </div>
-      )}
-
-      {/* 모바일: 세로 리스트 (박스 안에서 터치 스크롤, 스크롤바는 숨김) */}
-      {topReturns.length > 0 && (
-      <div className="sm:hidden card-base overflow-hidden">
-        <div ref={mobileScrollRef} className="max-h-[176px] overflow-y-auto scrollbar-hide divide-y-2 divide-[var(--theme-border-muted)]">
-          {topReturns.map((item) => {
-            const rankColor =
-              item.rank === 1 ? 'text-[var(--theme-accent)]' :
-              item.rank === 2 ? 'text-[#d97706] dark:text-[#fbbf24]' :
-              item.rank === 3 ? 'text-[#6b7280] dark:text-[#9ca3af]' :
-              'text-gray-500 dark:text-gray-400';
-            return (
-              <Link key={item.id} href={`/reports/${item.id}`}>
-                <div className="flex items-center gap-3 h-[44px] px-3 active:bg-gray-50 dark:active:bg-gray-800 transition-colors">
-                  <div className="flex-shrink-0 w-7 flex items-center justify-center">
-                    <span className={`w-7 text-center text-sm font-bold ${rankColor}`}>
-                      {item.rank}
-                    </span>
-                  </div>
-                  <span className="flex-1 min-w-0 text-sm font-semibold text-gray-900 dark:text-white truncate">{item.stockName} <span className="font-normal text-xs text-gray-400 font-mono">{item.ticker}</span></span>
-                  <RankChangeIndicator change={item.rankChange} className="flex-shrink-0" />
-                  <span className={`text-sm font-bold font-mono tabular-nums flex-shrink-0 ${getReturnColorClass(item.displayRate)}`}>
-                    {item.displayRate >= 0 ? '+' : ''}{item.displayRate.toFixed(2)}%
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-      )}
-
-      {/* 데스크탑: 가로 슬라이더 */}
-      {topReturns.length > 0 && (
-      <div className="hidden sm:block">
-        <div className="relative -mx-4 px-4">
-          <div ref={desktopScrollRef} className="scroll-container flex gap-4 px-[6px]">
-            {topReturns.map((item, index) => {
-              const isActive = currentIndex === index;
-              const info = getCardInfo(item.rank, isActive);
-
+      ) : (
+        <div className="relative">
+          {/* 1~10위 가로 스와이프 — 다음 카드가 살짝 보여 밀어볼 수 있다는 걸 알려준다 */}
+          <ol
+            ref={scrollRef}
+            className="-mx-4 px-4 sm:mx-0 sm:px-0 flex gap-3 sm:gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory scroll-px-4 sm:scroll-px-0 pt-1 pb-3"
+          >
+            {topReturns.map((item) => {
+              const style = PODIUM[item.rank];
+              const thumb = usableThumbnail(item.thumbnail);
+              const held = heldDaysLabel(item.createdAt);
               return (
-              <Link key={item.id} href={`/reports/${item.id}`}>
-                <div
-                  className={`flex-shrink-0 w-80 p-5 rounded-xl transition-all cursor-pointer snap-start ${
-                    item.rank <= 3 ? 'border-2' : 'border-2'
-                  } ${info.className} ${isActive ? 'scale-[1.02]' : ''}`}
-                  style={info.shadow ? { boxShadow: info.shadow } : undefined}
-                  onMouseEnter={() => setCurrentIndex(index)}
-                >
-                  {/* Rank + Author */}
-                  <div className="flex items-start gap-3 mb-3 h-[56px]">
-                    <div className="flex-shrink-0 pt-0.5">
-                      {getRankNumber(item.rank)}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <h3 className="text-lg text-heading truncate min-w-0 inline-flex items-center gap-1">
-                          <UserBadgeInline badgeId={item.equippedBadgeId} nickname={item.author} size={30} />
-                          {item.author}
-                        </h3>
-                        <RankChangeIndicator change={item.rankChange} className="flex-shrink-0" />
+                <li key={item.id} className="flex-shrink-0 snap-start w-[74vw] max-w-[280px] sm:w-[260px]">
+                  <Link
+                    href={`/reports/${item.id}`}
+                    className={`h-full flex flex-col rounded-xl border-2 bg-[var(--theme-bg-card)] p-3 sm:p-3.5 transition-transform hover:-translate-y-0.5 ${
+                      style ? style.border : 'border-[var(--theme-border-muted)] hover:border-[var(--theme-accent)]'
+                    }`}
+                    style={{ boxShadow: style ? style.shadow : 'var(--shadow-md)' }}
+                  >
+                    {/* 1줄: 순위 · D+보유일 | 수익률(오른쪽 위) */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-baseline gap-1.5 min-w-0">
+                        <span className={`text-base sm:text-lg font-black leading-none ${style ? style.label : 'text-gray-500 dark:text-gray-400'}`}>
+                          {item.rank}위
+                        </span>
+                        {held && (
+                          <span suppressHydrationWarning className="font-mono text-[11px] font-bold text-gray-500 dark:text-gray-400">
+                            {held}
+                          </span>
+                        )}
+                        <RankChangeIndicator change={item.rankChange} />
                       </div>
-                      <h4 className="text-sm text-subheading mb-2 line-clamp-2 min-h-[2.5rem]">{item.title}</h4>
+                      <p className={`flex-shrink-0 font-mono font-black tracking-tight leading-none text-xl sm:text-2xl ${returnColorClass(item.displayRate)}`}>
+                        {formatRate(item.displayRate)}
+                      </p>
                     </div>
-                  </div>
+                    {/* 2줄: 종목 약칭 — 말줄임 없이 */}
+                    <p className="mt-1.5 text-xs font-bold text-gray-700 dark:text-gray-300 break-keep">
+                      {item.sameStockCount > 1 && (
+                        <span className="float-right ml-1 font-normal text-[10px] text-gray-400">같은 종목 리포트 {item.sameStockCount}개</span>
+                      )}
+                      {shortStockName(item.stockName, item.ticker)}
+                      {shortStockName(item.stockName, item.ticker).toUpperCase() !== item.ticker.toUpperCase() && (
+                        <span className="ml-1 font-mono font-normal text-[11px] text-gray-400">{item.ticker}</span>
+                      )}
+                    </p>
 
-                  {/* Return Rate */}
-                  <div className="mb-2 h-[40px] flex items-center">
-                    <div className={`text-3xl font-black font-heading font-mono ${getReturnColorClass(item.displayRate)}`}>
-                      {item.displayRate >= 0 ? '+' : ''}{item.displayRate.toFixed(2)}%
+                    {/* 이미지가 있으면 이미지, 없으면 같은 자리에 본문 앞부분 */}
+                    <div className="relative mt-2 aspect-[16/9] overflow-hidden rounded-lg border border-[var(--theme-border-muted)] bg-gray-50 dark:bg-gray-800/70">
+                      {thumb ? (
+                        <Image src={thumb} alt="" fill sizes="280px" className="object-cover" />
+                      ) : (
+                        <>
+                          <p className="h-full p-2.5 text-[12px] leading-relaxed text-gray-600 dark:text-gray-300">
+                            {item.excerpt || item.title}
+                          </p>
+                          <span className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-gray-50 dark:from-gray-800" />
+                        </>
+                      )}
                     </div>
-                  </div>
 
-                  {/* Stock Info and Date */}
-                  <div className="flex flex-col text-xs text-muted">
-                    <span className="font-semibold truncate max-w-[200px]">{item.stockName} <span className="font-normal">{item.ticker}</span></span>
-                    <span className="mt-0.5">{item.createdAt}</span>
-                  </div>
-                </div>
-              </Link>
+                    <h3 className="mt-2.5 text-sm font-bold leading-snug text-gray-900 dark:text-white line-clamp-2 break-keep">
+                      {item.title}
+                    </h3>
+                    {/* 작성자 — 종목과 줄을 나눠 서로 가리지 않게 */}
+                    <div className="mt-auto pt-2 flex items-center gap-1 text-xs">
+                      <span className="font-semibold text-gray-700 dark:text-gray-300 break-all">{item.author}</span>
+                      <UserLevelInline points={item.levelPoints} />
+                    </div>
+                  </Link>
+                </li>
               );
             })}
-          </div>
+            <li className="flex-shrink-0 snap-start w-28 sm:w-32">
+              <Link
+                href="/ranking"
+                className="h-full flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-[var(--theme-border-muted)] text-sm font-bold text-[var(--theme-accent)] hover:border-[var(--theme-accent)] transition-colors"
+              >
+                전체 랭킹
+                <span aria-hidden="true">→</span>
+              </Link>
+            </li>
+          </ol>
+
+          {/* 데스크탑 좌우 버튼 */}
+          <button
+            onClick={() => scrollByCards(-1)}
+            aria-label="이전 순위"
+            className="hidden sm:flex absolute -left-4 top-1/2 -translate-y-1/2 w-9 h-9 items-center justify-center rounded-full border-2 border-[var(--theme-border-muted)] bg-[var(--theme-bg-card)] text-gray-600 dark:text-gray-300 shadow-md hover:border-[var(--theme-accent)]"
+          >
+            ‹
+          </button>
+          <button
+            onClick={() => scrollByCards(1)}
+            aria-label="다음 순위"
+            className="hidden sm:flex absolute -right-4 top-1/2 -translate-y-1/2 w-9 h-9 items-center justify-center rounded-full border-2 border-[var(--theme-border-muted)] bg-[var(--theme-bg-card)] text-gray-600 dark:text-gray-300 shadow-md hover:border-[var(--theme-accent)]"
+          >
+            ›
+          </button>
         </div>
-      </div>
       )}
-    </div>
+    </section>
   );
 });
 

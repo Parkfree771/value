@@ -28,7 +28,7 @@ function WritePageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const editId = searchParams.get('id'); // URL에서 수정할 리포트 ID 가져오기
-  const { user } = useAuth();
+  const { user, authReady } = useAuth();
 
   const [isEditMode, setIsEditMode] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -487,20 +487,43 @@ function WritePageContent() {
     }
   };
 
-  // 비로그인 유저 차단
+  // 비로그인 유저 차단 — 홈 CTA로 들어온 첫 방문자가 보는 화면이라 "왜 써야 하는지"를 같이 보여준다
   if (!user) {
+    // 세션 확인 중엔 안내문 대신 빈 카드 (로그인 유저에게 안내문이 깜빡이지 않도록)
+    if (!authReady) {
+      return (
+        <div className="write-page max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="card-base p-8 h-[280px] animate-pulse" />
+        </div>
+      );
+    }
     return (
-      <div className="write-page max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="card-base p-8">
-          <div className="text-center">
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">로그인이 필요한 서비스입니다.</p>
-            <button
-              onClick={() => router.push('/login')}
-              className="btn-primary !py-2 !px-6 !text-sm"
-            >
-              로그인하기
-            </button>
-          </div>
+      <div className="write-page max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <div className="card-base p-6 sm:p-10 text-center">
+          <Image
+            src="/sprite/logo.webp"
+            alt=""
+            width={96}
+            height={96}
+            className="mx-auto w-20 h-20 sm:w-24 sm:h-24 [image-rendering:pixelated]"
+          />
+          <h1 className="mt-3 text-xl sm:text-2xl font-black text-gray-900 dark:text-white">
+            오늘의 매수 이유를 기록해두세요
+          </h1>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+            작성하는 순간의 가격이 박제되고, 이후 수익률이 매일 자동으로 채점됩니다.
+          </p>
+          <ul className="mt-5 mx-auto max-w-sm text-left space-y-2 text-sm text-gray-700 dark:text-gray-300">
+            <li className="flex gap-2"><span className="text-[var(--theme-orange)] font-bold">1</span>종목을 고르면 지금 가격이 자동으로 들어가요</li>
+            <li className="flex gap-2"><span className="text-[var(--theme-orange)] font-bold">2</span>왜 샀는지 몇 줄만 적어도 충분해요</li>
+            <li className="flex gap-2"><span className="text-[var(--theme-orange)] font-bold">3</span>몇 달 뒤, 내 판단이 맞았는지 숫자로 확인해요</li>
+          </ul>
+          <button
+            onClick={() => router.push('/login?next=/write')}
+            className="btn-primary mt-6 !py-2.5 !px-8 !text-sm"
+          >
+            로그인하고 기록 시작하기
+          </button>
         </div>
       </div>
     );

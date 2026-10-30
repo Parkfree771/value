@@ -52,6 +52,7 @@ interface RankedReport {
   views: number;
   likes: number;
   daysElapsed: number;
+  levelPoints?: number;
   exchange?: string;
   themes?: string[];
   priceHistory: Array<{ date: string; price: number; returnRate: number }>;
@@ -63,6 +64,7 @@ interface InvestorData {
   avgReturnRate: number;
   totalReports: number;
   totalLikes: number;
+  levelPoints?: number;
 }
 
 interface RankingClientProps {

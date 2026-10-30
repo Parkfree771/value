@@ -27,7 +27,7 @@ export async function GET(
     let user: Record<string, any> | null;
     try {
       const rows = await sql`
-        select id, nickname, bio, equipped_badge_id, is_suspended, updated_at
+        select id, nickname, bio, equipped_badge_id, level_points, is_suspended, updated_at
         from users where nickname = ${nickname} limit 1
       `;
       user = rows[0] ?? null;
@@ -48,7 +48,7 @@ export async function GET(
         : null;
 
     // 통계 (VIEW) + 해금 배지(user_badges) — 실패해도 프로필은 반환 (기존 동작 유지)
-    const [statsRows, badgeRows] = await Promise.all([
+    const [statsRows, badgeRows, levelRows] = await Promise.all([
       sql`
         select total_reports, avg_return_rate, max_return_rate, min_return_rate, win_rate,
                total_likes, total_views, short_positions, short_avg_return_rate, unique_tickers, crypto_count
@@ -61,7 +61,9 @@ export async function GET(
         console.error('[users/by-nickname] user_badges select error:', e);
         return [] as Record<string, any>[];
       }),
+      sql`select record_points, hold_points, profit_points from user_level_breakdown where user_id = ${user.id}`.catch(() => [] as Record<string, any>[]),
     ]);
+    const levelRow = levelRows[0];
     const stats = statsRows[0] ?? null;
 
     const unlockedBadgeIds = badgeRows
@@ -75,6 +77,12 @@ export async function GET(
           nickname: user.nickname,
           bio: user.bio || '',
           equippedBadgeId,
+          level: {
+            points: Number(user.level_points ?? 0),
+            breakdown: levelRow
+              ? { record: levelRow.record_points ?? 0, hold: levelRow.hold_points ?? 0, profit: levelRow.profit_points ?? 0 }
+              : null,
+          },
           stats: stats
             ? {
                 totalReports: stats.total_reports ?? 0,

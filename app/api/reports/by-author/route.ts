@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
                p.stock_name, p.stock_data, p.views, p.likes, p.comment_count, p.created_at,
                case when u.id is null then null else json_build_object(
                  'nickname', u.nickname,
-                 'equipped_badge_id', u.equipped_badge_id,
+                 'equipped_badge_id', u.equipped_badge_id, 'level_points', u.level_points,
                  'is_virtual', u.is_virtual
                ) end as author
         from posts p
@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
           ? parseFloat(calculateReturn(initialPrice, currentPrice, positionType).toFixed(2))
           : 0;
 
-      const author = (r as { author?: { nickname?: string; equipped_badge_id?: string | null; is_virtual?: boolean } | null }).author;
+      const author = (r as { author?: { nickname?: string; equipped_badge_id?: string | null; level_points?: number; is_virtual?: boolean } | null }).author;
       if (equippedBadgeId === null && author?.equipped_badge_id !== undefined) {
         equippedBadgeId = author.equipped_badge_id;
       }
@@ -60,6 +60,7 @@ export async function GET(request: NextRequest) {
         authorId: uid,
         authorIsVirtual: author?.is_virtual ?? false,
         equippedBadgeId: author?.equipped_badge_id ?? null,
+        levelPoints: author?.level_points ?? 0,
         stockName: r.stock_name ?? '',
         ticker: r.ticker ?? '',
         exchange: r.exchange ?? '',

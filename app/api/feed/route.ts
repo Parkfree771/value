@@ -17,7 +17,6 @@ import { sql } from '@/lib/db';
 import { checkRateLimitRedis } from '@/lib/rate-limit-redis';
 import { getClientIP, setRateLimitHeaders } from '@/lib/rate-limit';
 import { pingIndexNow } from '@/lib/indexnow';
-import { recomputeAllUserStatsFromFeed } from '@/lib/userStats';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://antstreet.kr').replace(/\/$/, '');
 const POST_RATE_LIMIT = 10;
@@ -68,10 +67,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 비동기 후처리
-    recomputeAllUserStatsFromFeed([], { onlyAuthorId: userId }).catch((err) =>
-      console.warn('[Feed API] user stats recompute 실패:', err instanceof Error ? err.message : err),
-    );
+    // 작성자 레벨 점수 갱신 (배지 시스템 대체) — 단일 UPDATE 라 기다렸다가 아래 revalidate 에 반영
+    try {
+      await sql`select refresh_level_points(${userId}::uuid)`;
+    } catch (err) {
+      console.warn('[Feed API] level refresh 실패:', err instanceof Error ? err.message : err);
+    }
 
     const reportUrl = `${SITE_URL}/reports/${postId}`;
     pingIndexNow([reportUrl, `${SITE_URL}/`, `${SITE_URL}/sitemap.xml`, `${SITE_URL}/feed.xml`]).catch(

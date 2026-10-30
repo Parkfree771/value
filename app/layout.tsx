@@ -59,9 +59,9 @@ export const metadata: Metadata = {
     siteName: 'AntStreet',
     images: [
       {
-        url: '/og-v2.jpg',
-        width: 1731,
-        height: 909,
+        url: '/api/og/site',
+        width: 1200,
+        height: 630,
         alt: 'AntStreet',
       },
     ],
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'AntStreet - 개미 투자자들의 리포트 공유 플랫폼',
     description: '개미 투자자들의 집단 지혜를 모으는 곳. 투자 아이디어를 공유하고 수익률을 추적하세요.',
-    images: ['/og-v2.jpg'],
+    images: ['/api/og/site'],
   },
   robots: {
     index: true,
@@ -121,9 +121,9 @@ const jsonLd = {
       url: process.env.NEXT_PUBLIC_SITE_URL || "https://antstreet.kr",
       logo: {
         "@type": "ImageObject",
-        url: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://antstreet.kr'}/og-v2.jpg`,
-        width: 1731,
-        height: 909,
+        url: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://antstreet.kr'}/api/og/site`,
+        width: 1200,
+        height: 630,
       },
       contactPoint: {
         "@type": "ContactPoint",

@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useMemo, memo, useEffect, useRef, useCallback } from 'react';
+import { useState, useMemo, memo, useEffect, useRef, useCallback, Fragment } from 'react';
 import dynamic from 'next/dynamic';
 import type { ReportSummary } from '@/types/report';
 import type { FeedPost, FeedData } from '@/types/feed';
 import ReportCard from '@/components/ReportCard';
+import WriteCtaCard from '@/components/WriteCtaCard';
 import { useBookmark } from '@/contexts/BookmarkContext';
 import { loadThemes, getSymbolsForThemes } from '@/lib/themeStocks';
 import type { Theme } from '@/types/theme';
@@ -62,6 +63,7 @@ function mapPostsToReports(posts: FeedPost[]): ReportSummary[] {
     title: post.title,
     author: post.author,
     equippedBadgeId: post.equippedBadgeId ?? null,
+    levelPoints: post.levelPoints,
     stockName: post.stockName,
     ticker: post.ticker,
     opinion: post.opinion,
@@ -81,6 +83,8 @@ function mapPostsToReports(posts: FeedPost[]): ReportSummary[] {
     category: post.category,
     positionType: post.positionType,
     themes: post.themes,
+    excerpt: post.excerpt,
+    thumbnail: post.thumbnail,
     stockData: undefined,
   }));
 }
@@ -240,6 +244,10 @@ const HomeClient = memo(function HomeClient({ initialData }: HomeClientProps) {
     return filteredReports.slice(start, start + pageSize);
   }, [filteredReports, safePage, pageSize]);
 
+  // 기본 피드(필터·검색 없음) 첫 페이지에서만 3번째 카드 뒤에 글쓰기 유도 카드
+  const showWriteCta =
+    safePage === 1 && activeTab === 'all' && marketFilter === 'all' && !selectedTheme && !searchQuery.trim();
+
   // 로딩 중 스켈레톤 UI
   if (isLoading) {
     return (
@@ -269,12 +277,14 @@ const HomeClient = memo(function HomeClient({ initialData }: HomeClientProps) {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-3 sm:pb-12">
-      <h1 className="sr-only">AntStreet - 투자 리포트 피드</h1>
+      <h1 className="sr-only">AntStreet - 개미 가치투자자의 투자 리포트 기록장</h1>
+
       {/* TOP 10 Return Rate Slider */}
       <TopReturnSlider reports={reports} />
 
       {/* 검색바 */}
-      <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} placeholder="" showStockSuggestions={false} />
+      <h2 id="feed" className="text-lg sm:text-xl text-heading mb-2 sm:mb-3 scroll-mt-20">모든 리포트</h2>
+      <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} placeholder="종목·작성자·제목 검색" showStockSuggestions={false} />
 
       {/* 필터: 왼쪽 상장사 | 오른쪽 정렬탭 (한 줄 유지, 모바일 축소) */}
       <div className="mb-3 sm:mb-4 flex justify-between items-center gap-1 overflow-x-auto scrollbar-hide">
@@ -309,8 +319,11 @@ const HomeClient = memo(function HomeClient({ initialData }: HomeClientProps) {
       {/* Reports Grid */}
       <div className="space-y-3 sm:space-y-6">
         {filteredReports.length > 0 ? (
-          paginatedReports.map((report) => (
-            <ReportCard key={report.id} {...report} />
+          paginatedReports.map((report, index) => (
+            <Fragment key={report.id}>
+              <ReportCard {...report} />
+              {showWriteCta && index === 2 && <WriteCtaCard />}
+            </Fragment>
           ))
         ) : (
           <div className="pixel-empty-state">
